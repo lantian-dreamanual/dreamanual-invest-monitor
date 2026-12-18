@@ -30,17 +30,10 @@
 #   现在组装到 dist/，打包完 DMG 之后自动装进 /Applications 并从 dist/ 移走。
 #   appdmg 要读 dist/ 里的这个包当输入，所以安装必须排在打包之后。
 #
-# 【DMG 打包方案与踩过的坑】
-#   - 工具: appdmg 0.6.6，通过 npx 调用。脚本自己定位 node，
-#     不依赖你终端 PATH 里有没有 node。
-#   - appdmg 依赖 ds-store 包直接写 .DS_Store，不走 Finder AppleScript，
-#     所以不需要任何系统权限，也不会弹「允许控制 Finder」。
-#   - 报 ERR_DLOPEN_FAILED / "NODE_MODULE_VERSION 不匹配" 时：npx 缓存里的原生模块
-#     macos-alias 是针对别的 node 版本编译的（如按 Node 24 编译、现在跑 Node 22）。
-#     清掉缓存重装即可：
-#       mv ~/.npm/_npx/e7416f65c8e13ed4 ~/.Trash/    # 或删掉整个 ~/.npm/_npx
-#   - 找不到 node，或 appdmg 失败时：自动降级为原生 hdiutil 打包
-#     （内容一致，窗口为默认布局、无背景图），并打印原因。
+# 【DMG 打包】
+#   统一走 design/tools/dmg/make-dmg.sh：appdmg 从共享目录的固定依赖跑
+#   （带背景图与图标位置），失败或依赖缺失时降级原生 hdiutil（默认窗口
+#   布局、无背景图）。配置在 assets/dmg/dmg_config.json，卷名与条目都在那里。
 # ============================================================
 
 set -e
@@ -49,7 +42,6 @@ cd "$(dirname "$0")"
 
 APP_NAME="dist/Dreamanual 投资监控.app"
 APP_BASE="$(basename "$APP_NAME")"
-VOL_NAME="Dreamanual 投资监控"
 DMG_OUT="dist/Dreamanual 投资监控.dmg"
 
 APP_ONLY=0
@@ -240,63 +232,10 @@ fi
 STEP=$((STEP + 1))
 echo "========== $STEP/$TOTAL 打包 DMG =========="
 
-# 定位 node：优先系统 node，其次 WorkBuddy 托管运行时（取最高版本）
-find_node() {
-  local c best
-  for c in "$(command -v node 2>/dev/null)" /opt/homebrew/bin/node /usr/local/bin/node; do
-    if [ -n "$c" ] && [ -x "$c" ]; then echo "$c"; return 0; fi
-  done
-  best="$(ls -d "$HOME"/.workbuddy/binaries/node/versions/*/bin/node 2>/dev/null | sort -V | tail -1)"
-  if [ -n "$best" ] && [ -x "$best" ]; then echo "$best"; return 0; fi
-  return 1
-}
-
-# 降级方案：原生 hdiutil（不依赖 node；窗口为默认布局、无背景图）
-dmg_via_hdiutil() {
-  local work stage tmp mnt
-  work="$(mktemp -d)"
-  stage="$work/stage"
-  mkdir -p "$stage"
-  cp -R "$APP_NAME" "$stage/"
-  cp "assets/dmg/安装说明.txt" "$stage/"
-  ln -s /Applications "$stage/Applications"
-  tmp="$work/tmp.dmg"
-  hdiutil create -volname "$VOL_NAME" -srcfolder "$stage" -ov -format UDRW -fs HFS+ "$tmp" >/dev/null
-  mnt="$(hdiutil attach "$tmp" -readwrite -noverify -noautoopen | grep -o '/Volumes/.*' | head -1)"
-  hdiutil detach "$mnt" >/dev/null 2>&1 || hdiutil detach "$mnt" -force >/dev/null 2>&1 || true
-  hdiutil convert "$tmp" -format UDZO -imagekey zlib-level=9 -o "$DMG_OUT" >/dev/null
-  rm -rf "$work"
-}
-
 rm -f "$DMG_OUT"
-
-NODE_BIN="$(find_node || true)"
-DMG_OK=0
-
-if [ -z "$NODE_BIN" ]; then
-  echo "未找到 node，跳过 appdmg，改用原生 hdiutil 打包"
-  echo "（想要带背景图的 DMG，请先安装 node 再重跑本脚本）"
-else
-  echo "使用 node: $NODE_BIN ($("$NODE_BIN" -v 2>/dev/null))"
-  if PATH="$(dirname "$NODE_BIN"):$PATH" npx --yes appdmg "assets/dmg/dmg_config.json" "$DMG_OUT"; then
-    DMG_OK=1
-  else
-    echo ""
-    echo "appdmg 打包失败。最常见原因：npx 缓存里的原生模块与当前 node 版本不匹配。"
-    echo "  修复: mv ~/.npm/_npx/e7416f65c8e13ed4 ~/.Trash/ 之后重跑本脚本"
-    echo "现改用原生 hdiutil 降级打包。"
-  fi
-fi
-
-if [ "$DMG_OK" -eq 1 ]; then
-  echo "DMG 打包完成（appdmg，含背景图与图标位置）"
-else
-  dmg_via_hdiutil
-  echo "DMG 打包完成（降级模式：默认窗口布局，无背景图）"
-fi
+../../design/tools/dmg/make-dmg.sh "assets/dmg/dmg_config.json" "$DMG_OUT"
 
 echo "========== 完成 =========="
-ls -lh "$DMG_OUT"
 echo ""
 echo "========== 收尾：安装到 /Applications =========="
 install_app || exit 1
