@@ -46,8 +46,7 @@ struct FundView: View {
                             FundCard(fund: fund, changes: controller.fundStockChanges, marketStatus: controller.stockMarketStatus, defaultExpanded: fundCount == 1)
                         }
                     }
-                    // 顶部只给 s6：与页签行的 s4 叠成 10pt 节奏，四边其余仍 s14
-                    .padding(.top, DmSpace.s6)
+                    // 顶部节奏由主面板 content 的容器 spacing 给，这里只留横/下 s14
                     .padding([.horizontal, .bottom], DmSpace.s14)
                 }
             }

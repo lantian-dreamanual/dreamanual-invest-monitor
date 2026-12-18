@@ -133,15 +133,17 @@ struct MainPanelView: View {
 
     // Tab 切换
     private var content: some View {
-        VStack(spacing: 0) {
+        // 页签 / 板块选择器 / 页面内容同一列，三者间的 10pt 节奏由这一层的
+        // spacing s6 加上方块的尾边距 s4 给：各页与选择器都不带顶部垫高，
+        // 「有没有选择器」不再让页面自己改上边距。
+        VStack(spacing: DmSpace.s6) {
             // 页面级切换走文本页签（无容器、无选中色块）；面板只有 400 宽，
             // 三项按内容宽会靠左聚成一坨，开启等宽让每格等分。
             DmTextTabs(Tab.allCases, selection: $tab, fillsWidth: true) { t in
                 t.rawValue
             }
             .padding(.horizontal, DmSpace.s16)
-            // 上 s6 / 下 s4：下边距只留一处源头，页面内容自带顶部 s6，
-            // 指示条到首卡 ≈ 10pt —— 原先 8 + 页面 s14 叠出 22pt 的大空隙
+            // 上 s6 / 下 s4：指示条到下一块 10pt（s4 + 容器 s6）
             .padding(.top, DmSpace.s6)
             .padding(.bottom, DmSpace.s4)
 
@@ -183,8 +185,7 @@ struct MainPanelView: View {
             Task { await controller.refreshSector(code: newCode) }
         }
         .padding(.horizontal, DmSpace.s16)
-        .padding(.top, DmSpace.s6)
-        .padding(.bottom, DmSpace.s10)
+        .padding(.bottom, DmSpace.s4)
     }
 }
 
@@ -264,8 +265,7 @@ struct GoldView: View {
                         .padding(.top, 80)
                 }
             }
-            // 顶部只给 s6：与页签行的 s4 叠成 10pt 节奏，四边其余仍 s14
-            .padding(.top, DmSpace.s6)
+            // 顶部节奏由主面板 content 的容器 spacing 给，这里只留横/下 s14
             .padding([.horizontal, .bottom], DmSpace.s14)
         }
         .frame(maxWidth: .infinity)

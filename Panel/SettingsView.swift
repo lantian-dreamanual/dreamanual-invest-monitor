@@ -56,10 +56,10 @@ struct SettingsView: View {
                     SettingsCard {
                         VStack(spacing: 0) {
                             if showAddSector {
-                                sectorAddRow
-                                    .padding(.horizontal, DmSpace.s14)
-                                    .padding(.vertical, DmSpace.s10)
-                                Divider().opacity(0.4)
+                                SettingsRow(vertical: DmSpace.s10) {
+                                    sectorAddRow
+                                }
+                                rowDivider
                             }
                             if controller.configStore.config.sectors.isEmpty {
                                 Text("还没有板块，点击 + 添加")
@@ -69,13 +69,13 @@ struct SettingsView: View {
                                     .padding(.vertical, DmSpace.s14)
                             } else {
                                 ForEach(Array(controller.configStore.config.sectors.enumerated()), id: \.element.code) { idx, s in
-                                    HStack {
-                                        Text(s.name).font(.system(size: DmText.t13))
-                                        Text(s.code).font(.system(size: DmText.t11)).foregroundColor(Color.dmInk2)
-                                        Spacer()
+                                    SettingsRow {
+                                        HStack {
+                                            Text(s.name).font(.system(size: DmText.t13))
+                                            Text(s.code).font(.system(size: DmText.t11)).foregroundColor(Color.dmInk2)
+                                            Spacer()
+                                        }
                                     }
-                                    .padding(.horizontal, DmSpace.s14)
-                                    .padding(.vertical, DmSpace.s8)
                                     .contentShape(Rectangle())
                                     .contextMenu {
                                         Button(role: .destructive) {
@@ -93,7 +93,7 @@ struct SettingsView: View {
                                         }
                                     }
                                     if idx < controller.configStore.config.sectors.count - 1 {
-                                        Divider().opacity(0.4)
+                                        rowDivider
                                     }
                                 }
                             }
@@ -116,10 +116,10 @@ struct SettingsView: View {
                     SettingsCard {
                         VStack(spacing: 0) {
                             if showAddFund {
-                                fundAddRow
-                                    .padding(.horizontal, DmSpace.s14)
-                                    .padding(.vertical, DmSpace.s10)
-                                Divider().opacity(0.4)
+                                SettingsRow(vertical: DmSpace.s10) {
+                                    fundAddRow
+                                }
+                                rowDivider
                             }
                             if controller.configStore.config.funds.isEmpty {
                                 Text("还没有基金，点击 + 添加")
@@ -129,13 +129,13 @@ struct SettingsView: View {
                                     .padding(.vertical, DmSpace.s14)
                             } else {
                                 ForEach(Array(controller.configStore.config.funds.enumerated()), id: \.element.code) { idx, f in
-                                    HStack {
-                                        Text(f.name).font(.system(size: DmText.t13))
-                                        Text(f.code).font(.system(size: DmText.t11)).foregroundColor(Color.dmInk2)
-                                        Spacer()
+                                    SettingsRow {
+                                        HStack {
+                                            Text(f.name).font(.system(size: DmText.t13))
+                                            Text(f.code).font(.system(size: DmText.t11)).foregroundColor(Color.dmInk2)
+                                            Spacer()
+                                        }
                                     }
-                                    .padding(.horizontal, DmSpace.s14)
-                                    .padding(.vertical, DmSpace.s8)
                                     .contentShape(Rectangle())
                                     .contextMenu {
                                         Button(role: .destructive) {
@@ -146,7 +146,7 @@ struct SettingsView: View {
                                         }
                                     }
                                     if idx < controller.configStore.config.funds.count - 1 {
-                                        Divider().opacity(0.4)
+                                        rowDivider
                                     }
                                 }
                             }
@@ -160,19 +160,19 @@ struct SettingsView: View {
 
                     SettingsCard {
                         VStack(spacing: 0) {
-                            HStack {
-                                Text("显示内容")
-                                    .font(.system(size: DmText.t13))
-                                Spacer()
-                                DmMenuPicker(
-                                    selection: statusBarSourceBinding,
-                                    items: [DmMenuPicker<String>.Item(value: "gold", label: "黄金(CNY/g)")]
-                                        + controller.configStore.config.sectors.map { .init(value: $0.code, label: $0.name) },
-                                    style: .row
-                                )
+                            SettingsRow {
+                                HStack {
+                                    Text("显示内容")
+                                        .font(.system(size: DmText.t13))
+                                    Spacer()
+                                    DmMenuPicker(
+                                        selection: statusBarSourceBinding,
+                                        items: [DmMenuPicker<String>.Item(value: "gold", label: "黄金(CNY/g)")]
+                                            + controller.configStore.config.sectors.map { .init(value: $0.code, label: $0.name) },
+                                        style: .row
+                                    )
+                                }
                             }
-                            .padding(.horizontal, DmSpace.s14)
-                            .padding(.vertical, DmSpace.s8)
                         }
                     }
                 }
@@ -199,72 +199,72 @@ struct SettingsView: View {
                     SettingsCard {
                         VStack(spacing: 0) {
                             // 版本号
-                            HStack {
-                                Text("当前版本")
-                                    .font(.system(size: DmText.t13))
-                                Spacer()
-                                Text("v\(controller.updateChecker.currentVersion)")
-                                    .font(.system(size: DmText.t13))
-                                    .foregroundColor(Color.dmInk2)
+                            SettingsRow {
+                                HStack {
+                                    Text("当前版本")
+                                        .font(.system(size: DmText.t13))
+                                    Spacer()
+                                    Text("v\(controller.updateChecker.currentVersion)")
+                                        .font(.system(size: DmText.t13))
+                                        .foregroundColor(Color.dmInk2)
+                                }
                             }
-                            .padding(.horizontal, DmSpace.s14)
-                            .padding(.vertical, DmSpace.s8)
 
-                            Divider().opacity(0.4)
+                            rowDivider
 
                             // 自动检查更新开关
-                            HStack {
-                                Text("自动检查更新")
-                                    .font(.system(size: DmText.t13))
-                                Spacer()
-                                Toggle("", isOn: Binding(
-                                    get: { controller.updateChecker.autoCheckEnabled },
-                                    set: { controller.updateChecker.autoCheckEnabled = $0 }
-                                ))
-                                .labelsHidden()
-                                .toggleStyle(DmToggleStyle())
+                            SettingsRow {
+                                HStack {
+                                    Text("自动检查更新")
+                                        .font(.system(size: DmText.t13))
+                                    Spacer()
+                                    Toggle("", isOn: Binding(
+                                        get: { controller.updateChecker.autoCheckEnabled },
+                                        set: { controller.updateChecker.autoCheckEnabled = $0 }
+                                    ))
+                                    .labelsHidden()
+                                    .toggleStyle(DmToggleStyle())
+                                }
                             }
-                            .padding(.horizontal, DmSpace.s14)
-                            .padding(.vertical, DmSpace.s8)
                             .contentShape(Rectangle())
 
-                            Divider().opacity(0.4)
+                            rowDivider
 
                             // 立即检查
-                            HStack {
-                                Text("检查最新版本")
-                                    .font(.system(size: DmText.t13))
-                                Spacer()
-                                // 状态反馈
-                                if controller.updateChecker.manualCheckStatus != .idle {
-                                    if controller.updateChecker.manualCheckStatus == .checking {
-                                        Text("检查中…")
-                                            .font(.system(size: DmText.t11))
-                                            .foregroundColor(Color.dmInk2)
-                                    } else {
-                                        Text(statusText(controller.updateChecker.manualCheckStatus))
-                                            .font(.system(size: DmText.t11))
-                                            .foregroundColor(statusColor(controller.updateChecker.manualCheckStatus))
+                            SettingsRow {
+                                HStack {
+                                    Text("检查最新版本")
+                                        .font(.system(size: DmText.t13))
+                                    Spacer()
+                                    // 状态反馈
+                                    if controller.updateChecker.manualCheckStatus != .idle {
+                                        if controller.updateChecker.manualCheckStatus == .checking {
+                                            Text("检查中…")
+                                                .font(.system(size: DmText.t11))
+                                                .foregroundColor(Color.dmInk2)
+                                        } else {
+                                            Text(statusText(controller.updateChecker.manualCheckStatus))
+                                                .font(.system(size: DmText.t11))
+                                                .foregroundColor(statusColor(controller.updateChecker.manualCheckStatus))
+                                        }
                                     }
-                                }
-                                Button {
-                                    if controller.updateChecker.manualCheckStatus == .newVersion,
-                                       let info = controller.updateChecker.availableUpdate,
-                                       let url = URL(string: info.downloadUrl) {
-                                        NSWorkspace.shared.open(url)
-                                    } else {
-                                        controller.updateChecker.manualCheck()
+                                    Button {
+                                        if controller.updateChecker.manualCheckStatus == .newVersion,
+                                           let info = controller.updateChecker.availableUpdate,
+                                           let url = URL(string: info.downloadUrl) {
+                                            NSWorkspace.shared.open(url)
+                                        } else {
+                                            controller.updateChecker.manualCheck()
+                                        }
+                                    } label: {
+                                        Text(controller.updateChecker.manualCheckStatus == .newVersion ? "前往下载" : "立即检查")
                                     }
-                                } label: {
-                                    Text(controller.updateChecker.manualCheckStatus == .newVersion ? "前往下载" : "立即检查")
+                                    .buttonStyle(CompactButtonStyle(on: .card))
+                                    .disabled(controller.updateChecker.isChecking)
                                 }
-                                .buttonStyle(CompactButtonStyle(on: .card))
-                                .disabled(controller.updateChecker.isChecking)
                             }
-                            .padding(.horizontal, DmSpace.s14)
-                            .padding(.vertical, DmSpace.s8)
 
-                            Divider().opacity(0.4)
+                            rowDivider
 
                             // 官网：指应用自己在官网上的页面（works 下单独一页），不指
                             // 主站首页 —— 首页是作品集，指着它等于让用户再找一遍。
@@ -275,7 +275,7 @@ struct SettingsView: View {
                                 help: "在浏览器中打开应用页面（dreamanual.com/works/invest-monitor.html）"
                             )
 
-                            Divider().opacity(0.4)
+                            rowDivider
 
                             // 赞赏：整行链接行（与官网行同一组件、同一悬停形态）
                             SiteLinkRow(
@@ -297,26 +297,26 @@ struct SettingsView: View {
                         // 多行内容收在一个 VStack 里：与页面其它卡片写法一致
                         VStack(spacing: 0) {
                             statusRow("交易日历", "覆盖至 \(TradingCalendar.coveredUntil)")
-                            Divider().opacity(0.4)
+                            rowDivider
                             statusRow("黄金数据源", sourceName(controller.gold?.source))
-                            Divider().opacity(0.4)
+                            rowDivider
                             statusRow("板块数据源", sourceName(controller.sector?.source))
-                            Divider().opacity(0.4)
+                            rowDivider
                             statusRow("基金数据源", sourceName(controller.funds.first?.quote.source))
 
                             // 坏配置提示：不提示的话，用户只会发现自己少了两只基金
                             if controller.configStore.repairedCount > 0 {
-                                Divider().opacity(0.4)
-                                HStack(spacing: DmSpace.s6) {
-                                    LucideIcon("warning", size: DmIcon.i12)
-                                        .foregroundColor(Color.dmWarn)
-                                    Text("\(controller.configStore.repairedCount) 项配置读取失败，已恢复默认")
-                                        .font(.system(size: DmText.t12))
-                                        .foregroundColor(Color.dmWarn)
-                                    Spacer()
+                                rowDivider
+                                SettingsRow {
+                                    HStack(spacing: DmSpace.s6) {
+                                        LucideIcon("warning", size: DmIcon.i12)
+                                            .foregroundColor(Color.dmWarn)
+                                        Text("\(controller.configStore.repairedCount) 项配置读取失败，已恢复默认")
+                                            .font(.system(size: DmText.t12))
+                                            .foregroundColor(Color.dmWarn)
+                                        Spacer()
+                                    }
                                 }
-                                .padding(.horizontal, DmSpace.s14)
-                                .padding(.vertical, DmSpace.s8)
                             }
                         }
                     }
@@ -325,20 +325,20 @@ struct SettingsView: View {
                 // ===== 退出程序（独立卡片） =====
                 VStack(alignment: .leading, spacing: DmSpace.s6) {
                     SettingsCard {
-                        Button {
-                            NSApplication.shared.terminate(nil)
-                        } label: {
-                            HStack(spacing: DmSpace.s6) {
-                                LucideIcon("power", size: DmIcon.i14)
-                                Text("退出投资监控")
-                                    .font(.system(size: DmText.t13))
-                                Spacer()
+                        SettingsRow {
+                            Button {
+                                NSApplication.shared.terminate(nil)
+                            } label: {
+                                HStack(spacing: DmSpace.s6) {
+                                    LucideIcon("power", size: DmIcon.i14)
+                                    Text("退出投资监控")
+                                        .font(.system(size: DmText.t13))
+                                    Spacer()
+                                }
+                                .foregroundColor(Color.dmDanger)
                             }
-                            .foregroundColor(Color.dmDanger)
+                            .buttonStyle(.plain)
                         }
-                        .buttonStyle(.plain)
-                        .padding(.horizontal, DmSpace.s14)
-                        .padding(.vertical, DmSpace.s8)
                     }
                 }
 
@@ -366,21 +366,38 @@ struct SettingsView: View {
         .frame(height: DmControl.h28)
     }
 
+    /// 卡片内一行的统一容器：内边距 14/8 只在这里写一次（新增行的输入行取 10）。
+    private struct SettingsRow<Content: View>: View {
+        var vertical: CGFloat = DmSpace.s8
+        @ViewBuilder let content: () -> Content
+
+        var body: some View {
+            content()
+                .padding(.horizontal, DmSpace.s14)
+                .padding(.vertical, vertical)
+        }
+    }
+
+    /// 行间分隔线：统一取 0.4 透明度（与卡片底同色，压淡而不是消失）。
+    private var rowDivider: some View {
+        Divider().opacity(0.4)
+    }
+
     // MARK: - 运行状态行
 
     /// 只读状态行：左标签右值
     private func statusRow(_ label: String, _ value: String) -> some View {
-        HStack {
-            Text(label)
-                .font(.system(size: DmText.t13))
-            Spacer()
-            Text(value)
-                .font(.system(size: DmText.t13))
-                .foregroundColor(Color.dmInk2)
-                .lineLimit(1)
+        SettingsRow {
+            HStack {
+                Text(label)
+                    .font(.system(size: DmText.t13))
+                Spacer()
+                Text(value)
+                    .font(.system(size: DmText.t13))
+                    .foregroundColor(Color.dmInk2)
+                    .lineLimit(1)
+            }
         }
-        .padding(.horizontal, DmSpace.s14)
-        .padding(.vertical, DmSpace.s8)
     }
 
     /// 数据源名：空串与 nil 都显示占位符，避免出现一行空白让人以为界面坏了

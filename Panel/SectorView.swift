@@ -73,7 +73,7 @@ struct SectorView: View {
                     )
                 }
             }
-            .padding(.top, controller.configStore.config.sectors.count > 1 ? 0 : DmSpace.s6)
+            // 顶部节奏由主面板 content 的容器 spacing 给（板块选择器在不在都不由本页补垫高）
             .padding(.horizontal, DmSpace.s14)
             .padding(.bottom, DmSpace.s14)
         }
