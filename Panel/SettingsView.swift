@@ -62,7 +62,7 @@ struct SettingsView: View {
                                 rowDivider
                             }
                             if controller.configStore.config.sectors.isEmpty {
-                                Text("还没有板块，点击 + 添加")
+                                Text("还没有板块")
                                     .font(.system(size: DmText.t12))
                                     .foregroundColor(Color.dmInk2)
                                     .frame(maxWidth: .infinity)
@@ -122,7 +122,7 @@ struct SettingsView: View {
                                 rowDivider
                             }
                             if controller.configStore.config.funds.isEmpty {
-                                Text("还没有基金，点击 + 添加")
+                                Text("还没有基金")
                                     .font(.system(size: DmText.t12))
                                     .foregroundColor(Color.dmInk2)
                                     .frame(maxWidth: .infinity)

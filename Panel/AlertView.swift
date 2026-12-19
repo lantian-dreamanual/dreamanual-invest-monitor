@@ -98,7 +98,7 @@ struct AlertRuleList: View {
                 HStack(spacing: DmSpace.s6) {
                     LucideIcon("bell-off", size: DmIcon.i12)
                         .foregroundColor(Color.dmInk2)
-                    Text("还没有预警规则，点击 + 添加")
+                    Text("还没有预警规则")
                         .font(.system(size: DmText.t12))
                         .foregroundColor(Color.dmInk2)
                 }
