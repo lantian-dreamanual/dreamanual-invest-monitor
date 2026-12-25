@@ -281,7 +281,7 @@ struct SettingsView: View {
                             SiteLinkRow(
                                 urlString: "https://afdian.com/a/wuyifa001",
                                 help: "在浏览器中打开赞赏页面（afdian.com/a/wuyifa001）",
-                                title: "请我喝杯咖啡",
+                                title: "赞赏",
                                 leadingIcon: "coffee",
                                 tinted: true
                             )

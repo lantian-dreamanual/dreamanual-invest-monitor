@@ -51,7 +51,7 @@ enum FetchError: Error, LocalizedError {
         case .badResponse: return "服务器响应异常"
         case .invalidData(let s): return s.isEmpty ? "数据格式异常" : "数据格式异常（\(s)）"
         case .timeout: return "网络连接超时"
-        case .noConnection: return "无法连接服务器"
+        case .noConnection: return "连接服务器失败"
         case .allSourcesFailed(let names):
             return "全部数据源失败（\(names.joined(separator: " / "))）"
         }
